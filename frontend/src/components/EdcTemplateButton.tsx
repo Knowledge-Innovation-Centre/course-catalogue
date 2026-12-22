@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { FileBadge, X } from 'lucide-react';
 import { theme } from '../theme';
-import { downloadEdcTemplate } from '../services/edcService';
+import { API_DOCS_URL } from '../config/api';
+import { downloadEdcTemplate, edcTemplateUrl } from '../services/edcService';
 
 interface EdcTemplateButtonProps {
   courseId: string;
@@ -84,7 +86,8 @@ export function EdcTemplateButton({ courseId, instanceId, label = 'EDC template'
         {label}
       </button>
 
-      {open && (
+      {/* Portal: a transformed ancestor (e.g. the tab panel) would otherwise capture position: fixed */}
+      {open && createPortal(
         <div
           className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
           onMouseDown={e => {
@@ -95,7 +98,7 @@ export function EdcTemplateButton({ courseId, instanceId, label = 'EDC template'
             role="dialog"
             aria-modal="true"
             aria-labelledby="edc-dialog-title"
-            className="bg-white rounded-lg shadow-xl w-full max-w-sm p-6 flex flex-col gap-4"
+            className="bg-white rounded-lg shadow-xl w-full max-w-sm max-h-full overflow-y-auto p-6 flex flex-col gap-4"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex flex-col gap-0.5">
@@ -176,8 +179,30 @@ export function EdcTemplateButton({ courseId, instanceId, label = 'EDC template'
                 </button>
               </div>
             </form>
+
+            <div className="border-t border-gray-200 pt-4 flex flex-col gap-1.5 text-xs text-gray-500">
+              <p className="font-medium text-gray-700">Also available by API</p>
+              <code className="block px-2 py-1.5 rounded bg-gray-100 text-gray-700 break-all">
+                GET {edcTemplateUrl(courseId, instanceId).href}
+              </code>
+              <p>
+                Optional parameters: <code>givenName</code>, <code>familyName</code>, <code>deliveryAddress</code>.
+                See the{' '}
+                <a
+                  href={API_DOCS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline"
+                  style={{ color: theme.colors.link }}
+                >
+                  full API documentation
+                </a>
+                .
+              </p>
+            </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
