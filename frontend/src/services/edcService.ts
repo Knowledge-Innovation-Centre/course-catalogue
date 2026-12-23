@@ -53,17 +53,26 @@ async function errorMessage(res: Response): Promise<string> {
 }
 
 /**
+ * Absolute URL of the EDC template endpoint for a course/offering, without recipient details.
+ */
+export function edcTemplateUrl(courseId: string, instanceId?: string): URL {
+  const url = new URL(
+    `${API_BASE_URL}/api/v1/courses/${encodeURIComponent(courseId)}/edc-template`,
+    window.location.origin,
+  );
+  if (instanceId) url.searchParams.set('instance', instanceId);
+  return url;
+}
+
+/**
  * Request an EDC credential template from the backend and save it as a file.
  */
 export async function downloadEdcTemplate(req: EdcTemplateRequest): Promise<void> {
-  const params = new URLSearchParams({
-    givenName: req.givenName,
-    familyName: req.familyName,
-    deliveryAddress: req.deliveryAddress,
-  });
-  if (req.instanceId) params.set('instance', req.instanceId);
+  const url = edcTemplateUrl(req.courseId, req.instanceId);
+  url.searchParams.set('givenName', req.givenName);
+  url.searchParams.set('familyName', req.familyName);
+  url.searchParams.set('deliveryAddress', req.deliveryAddress);
 
-  const url = `${API_BASE_URL}/api/v1/courses/${encodeURIComponent(req.courseId)}/edc-template?${params}`;
   const res = await fetch(url);
   if (!res.ok) {
     throw new Error(await errorMessage(res));
